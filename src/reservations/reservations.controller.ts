@@ -1,8 +1,8 @@
-import { Controller, Get } from '@nestjs/common';
-import { Delete, Param } from '@nestjs/common';
+import { Controller, Get, Delete, Param, Query } from '@nestjs/common';
 
+import { PrismaClient } from '@prisma/client';
 import { ReservationsService } from './reservations.service';
-
+const prisma = new PrismaClient();
 
 @Controller('reservations')
 export class ReservationsController {
@@ -10,15 +10,27 @@ export class ReservationsController {
 
     @Get()
     async findAll() {
-        return this.reservationsService.getAll();
+        const data = await this.reservationsService.getAll();
+        console.log('NestJS: findAll zostało wywołane');
+        return {
+            message: 'To z nest',
+            data,                // oryginalna lista rezerwacji
+        };
     }
-    // @Delete(':id')
-    // async delete(@Param('id') id: string) {
-    //     return this.reservationsService.deleteReservation(id);
-    // }
+
     @Delete(':id')
     async delete(@Param('id') id: string) {
         await this.reservationsService.deleteReservation(id);
-        return { message: 'Usunięto pomyślnie' };
+        return { message: 'Usunięto pomyślnie eee' };
     }
+
+    @Get('search')  // teraz GET /reservations/search?...
+    async search(
+        @Query('query') query?: string,
+        @Query('date') date?: string,
+        @Query('time') time?: string,
+    ) {
+        return this.reservationsService.search({ query, date, time });
+    }
+
 }
