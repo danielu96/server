@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 
+
+import {
+    NotFoundException,
+    InternalServerErrorException,
+} from '../exceptions/custom-exceptions';
+
 const prisma = new PrismaClient();
 
 interface SearchFilters {
@@ -33,11 +39,30 @@ export class ReservationsService {
         });
     }
 
+    // async deleteReservation(reservationId: string) {
+    //     return prisma.reservation.delete({
+    //         where: { id: reservationId },
+    //     });
+    // }
     async deleteReservation(reservationId: string) {
-        return prisma.reservation.delete({
-            where: { id: reservationId },
-        });
+        try {
+            return await prisma.reservation.delete({
+                where: { id: reservationId },
+            });
+        } catch (error: any) {
+            if (error.code === 'P2025') {
+                throw new NotFoundException(
+                    `Rezerwacja o ID ${reservationId} nie istnieje.`,
+                );
+            }
+            throw new InternalServerErrorException(
+                'Nie udało się usunąć rezerwacji, spróbuj ponownie.',
+            );
+        }
     }
+
+
+
 
     async search(filters: SearchFilters) {
         const { query, date, time } = filters
