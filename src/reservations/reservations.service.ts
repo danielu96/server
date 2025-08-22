@@ -39,12 +39,24 @@ export class ReservationsService {
         });
     }
 
-    // async deleteReservation(reservationId: string) {
-    //     return prisma.reservation.delete({
-    //         where: { id: reservationId },
-    //     });
-    // }
+
+
     async deleteReservation(reservationId: string) {
+        // 1. Wymuszenie testowego błędu NotFound
+        if (reservationId === 'force-error') {
+            throw new NotFoundException(
+                `Testowy błąd: rezerwacja o ID ${reservationId} nie istnieje.`,
+            );
+        }
+
+        // 2. (Opcjonalnie) Wymuszenie testowego błędu 500
+        if (reservationId === 'force-internal') {
+            throw new InternalServerErrorException(
+                `Testowy błąd serwera przy usuwaniu ${reservationId}.`,
+            );
+        }
+
+        // 3. Standardowa logika usuwania
         try {
             return await prisma.reservation.delete({
                 where: { id: reservationId },
@@ -60,10 +72,6 @@ export class ReservationsService {
             );
         }
     }
-
-
-
-
     async search(filters: SearchFilters) {
         const { query, date, time } = filters
 
