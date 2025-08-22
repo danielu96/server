@@ -18,11 +18,14 @@ export class ReservationsController {
         };
     }
 
+
     @Delete(':id')
     async delete(@Param('id') id: string) {
+        const DELETE_SUCCESS_MSG = 'Reservation deleted successfully!';
         await this.reservationsService.deleteReservation(id);
-        return { message: 'Usunięto pomyślnie eee' };
+        return { message: DELETE_SUCCESS_MSG };
     }
+
 
     @Get('search')  // teraz GET /reservations/search?...
     async search(
